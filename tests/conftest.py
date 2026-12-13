@@ -1,16 +1,20 @@
+import os
+import sys
 
 import pytest
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
-import sys
-import os
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 
 @pytest.fixture
 def driver():
-    driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
-    driver.maximize_window()
+    """Chrome via Selenium Manager. Headless by default; set HEADED=1 to watch it run."""
+    options = webdriver.ChromeOptions()
+    if not os.getenv("HEADED"):
+        options.add_argument("--headless=new")
+    options.add_argument("--window-size=1400,1000")
+    driver = webdriver.Chrome(options=options)
+    driver.implicitly_wait(5)
     yield driver
     driver.quit()
